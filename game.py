@@ -699,13 +699,31 @@ class Game:
         """获取用户按键输入。
 
         使用 input() 读取一行输入，取第一个字符。
+        支持 WASD/HJKL 和箭头键。
 
         Returns:
             按键字符
         """
         try:
             raw = input()
-            return raw.strip().lower() if raw else ""
+            if not raw:
+                return ""
+            key = raw.strip().lower()
+            # Handle arrow keys (escape sequences)
+            if raw.startswith("\x1b"):
+                # Arrow keys: \x1b[A (up), \x1b[B (down), \x1b[C (right), \x1b[D (left)
+                if len(raw) >= 3:
+                    seq = raw[2]
+                    if seq == "A":
+                        return "w"  # Up
+                    elif seq == "B":
+                        return "s"  # Down
+                    elif seq == "C":
+                        return "d"  # Right
+                    elif seq == "D":
+                        return "a"  # Left
+                return ""
+            return key
         except (EOFError, KeyboardInterrupt):
             return "q"
 
@@ -723,6 +741,8 @@ class Game:
         while True:
             try:
                 choice = input(f"  {prompt}").strip()
+                if not choice:
+                    continue
                 val = int(choice)
                 if min_val <= val <= max_val:
                     return val
